@@ -1,0 +1,4 @@
+// node tools/release.mjs — run before a new version goes online. Writes files.json: the version and news from js/updates.js and the fingerprint of every file.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { VERSION, UPDATES } from '../js/updates.js'; import { hash, fine } from '../desktop/update.mjs';
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), files = {}; for (const p of ['index.html', 'thumb.png', ...fs.readdirSync(path.join(dir, 'js')).sort().map(f => 'js/' + f), ...fs.readdirSync(path.join(dir, 'css')).sort().map(f => 'css/' + f)]) if (fine(p)) files[p] = hash(fs.readFileSync(path.join(dir, p))); else console.warn('left out: ' + p);
+fs.writeFileSync(path.join(dir, 'files.json'), JSON.stringify({ version: VERSION, news: UPDATES[0].l, files }, null, 1)); console.log(`Version ${VERSION}, ${Object.keys(files).length} files.`);

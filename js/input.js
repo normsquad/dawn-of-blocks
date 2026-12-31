@@ -1,0 +1,32 @@
+// input.js — keyboard, mouse and touch. Everything ends up in `inp`; panels and menus switch it off.
+import { G, emit } from './g.js';
+export const inp = { f: 0, b: 0, l: 0, r: 0, jump: 0, sprint: 0, sneak: 0, mine: 0, use: 0, mx: 0, my: 0, hitMine: 0, hitUse: 0, locked: false, touch: false, ax: 0, ay: 0 };
+const K = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'jump', ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyC: 'sneak' }; let cv = null; const edge = { x: 0, y: 0 };
+export const release = () => { for (const k of ['f', 'b', 'l', 'r', 'jump', 'sprint', 'sneak', 'mine', 'use', 'mx', 'my', 'hitMine', 'hitUse', 'ax', 'ay']) inp[k] = 0; };
+export const active = () => !G.paused && !G.ui && !!G.P; // the world listens
+let fails = 0; const failed = () => { if (++fails > 2) inp.nolock = 1; }; // a page inside another page may not be allowed to catch the mouse: then the mouse turns you directly
+export function lock(click) { if (inp.touch || inp.nolock || !cv || !cv.requestPointerLock) return; try { const q = cv.requestPointerLock(); q?.catch?.(() => { if (click) failed(); }); } catch { if (click) failed(); } }
+export const unlock = () => { try { if (document.pointerLockElement) document.exitPointerLock(); } catch { } };
+const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '');
+export function initInput(canvas) {
+  cv = canvas; addEventListener('keydown', e => { if (typing(e)) { if (e.code === 'Escape') e.target.blur(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash', 'F1', 'F5'].includes(e.code) && G.S) e.preventDefault(); if (K[e.code] && active()) inp[K[e.code]] = 1; if (!e.repeat) emit('key', e.code, e); });
+  addEventListener('keyup', e => { if (K[e.code]) inp[K[e.code]] = 0; emit('keyup', e.code); }); addEventListener('blur', release);
+  document.addEventListener('pointerlockchange', () => { const on = document.pointerLockElement === cv; if (on && (G.paused || G.ui)) { unlock(); return; } if (inp.locked && !on) { inp.locked = false; release(); emit('unlocked'); } else { inp.locked = on; if (on) fails = 0; } }); 
+  addEventListener('mousemove', e => { if (!active()) return; if (inp.locked) { inp.mx += e.movementX || 0; inp.my += e.movementY || 0; } else if (inp.nolock) { inp.mx += (e.movementX || 0) * 1.5; inp.my += (e.movementY || 0) * 1.5; edge.x = e.clientX / innerWidth * 2 - 1; edge.y = e.clientY / innerHeight * 2 - 1; } });
+  cv.addEventListener('mousedown', e => { if (inp.touch) return; emit('press'); if (!active()) return; if (!inp.locked && !inp.nolock) { lock(1); return; } if (e.button === 0) { inp.mine = 1; inp.hitMine = 1; } else if (e.button === 2) { inp.use = 1; inp.hitUse = 1; } else if (e.button === 1) { e.preventDefault(); emit('pickBlock'); } });
+  addEventListener('mouseup', e => { if (e.button === 0) inp.mine = 0; else if (e.button === 2) inp.use = 0; }); cv.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('contextmenu', e => { if (G.S && !typing(e)) e.preventDefault(); });
+  addEventListener('wheel', e => { if (active()) emit('wheel', Math.sign(e.deltaY)); }, { passive: true }); touch(cv);
+}
+// touch: left half moves, right half looks; a tap places or uses, a long press breaks
+function touch(c) {
+  const mode = t => { if (inp.touch === t) return; inp.touch = t; document.body.classList.toggle('touch', t); }; addEventListener('touchstart', () => mode(true), { capture: true, passive: true }); addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') mode(false); }, true);
+  const T = {}; const half = () => innerWidth * .42; c.addEventListener('touchstart', e => { emit('press'); if (!active()) return; e.preventDefault(); for (const t of e.changedTouches) { const left = t.clientX < half() && t.clientY > innerHeight * .3; T[t.identifier] = { x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, left, t: performance.now(), m: 0 }; if (!left) T[t.identifier].h = setTimeout(() => { const q = T[t.identifier]; if (q && q.m < 14) { q.dig = 1; inp.mine = 1; inp.hitMine = 1; } }, 260); } }, { passive: false });
+  c.addEventListener('touchmove', e => { if (!active()) return; e.preventDefault(); for (const t of e.changedTouches) { const q = T[t.identifier]; if (!q) continue; const dx = t.clientX - q.x, dy = t.clientY - q.y; q.x = t.clientX; q.y = t.clientY; q.m += Math.abs(dx) + Math.abs(dy); if (q.left) { const X = (q.x - q.x0) / 56, Y = (q.y - q.y0) / 56, l = Math.max(1, Math.hypot(X, Y)); inp.ax = X / l; inp.ay = Y / l; inp.sprint = Y < -1.5 ? 1 : 0; } else { inp.mx += dx * 2.4; inp.my += dy * 2.4; } } }, { passive: false });
+  const end = e => { for (const t of e.changedTouches) { const q = T[t.identifier]; if (!q) continue; delete T[t.identifier]; clearTimeout(q.h); if (q.left) { inp.ax = inp.ay = 0; inp.sprint = 0; } else if (q.dig) inp.mine = 0; else if (q.m < 12 && performance.now() - q.t < 260) { emit('tap'); } } }; c.addEventListener('touchend', end); c.addEventListener('touchcancel', end);
+}
+// without pointer lock, holding the mouse near the edge of the screen keeps turning
+export function tickInput(dt) { if (!inp.nolock || !active() || inp.touch) return; const a = Math.abs(edge.x), b = Math.abs(edge.y); if (a > .8) inp.mx += Math.sign(edge.x) * (a - .8) * 6500 * dt; if (b > .86) inp.my += Math.sign(edge.y) * (b - .86) * 3600 * dt; }
+export function button(name, on) { if (name === 'jump') inp.jump = on; else if (name === 'mine') { inp.mine = on; if (on) inp.hitMine = 1; } else if (name === 'use') { inp.use = on; if (on) inp.hitUse = 1; } else if (name === 'sneak') inp.sneak = on; }
+// the same sentence for fingers: "Press T" becomes "Tap Tribe"
+const TAP = { E: 'Bag', T: 'Tribe', B: 'Build', R: 'Ideas', M: 'Map', L: 'Letters', N: 'Bell', H: 'Help', F: 'Talk', G: 'Supplies' };
+export const say = s => !inp.touch ? s : s.replace(/old the left mouse button until/g, 'old your finger on it until').replace(/old the left mouse button/g, 'old your finger').replace(/press the right mouse button/g, 'tap').replace(/with the right mouse button/g, 'with a short tap').replace(/\b([Pp])ress ([ETBRMLNHFG])\b/g, (m, a, k) => (a === 'P' ? 'Tap ' : 'tap ') + TAP[k]).replace(/\bwith ([ETBRMLNHFG])\b/g, (m, k) => 'with ' + TAP[k]).replace(/Click /g, 'Tap ').replace(/click /g, 'tap ');

@@ -1,0 +1,5 @@
+import { personModel, LOOKS } from '../js/people.js'; import { ROLES, ERAS } from '../js/jobs.js'; import { Sheet } from '../tools/png.mjs';
+const fnv = a => { let h = 2166136261; for (let i = 0; i < a.length; i++) { h ^= a[i]; h = Math.imul(h, 16777619); } return h >>> 0; }; let bad = 0;
+for (let era = 0; era < 7; era++) { const s = new Set(); for (let look = 0; look < LOOKS; look++) { const m = personModel({ era, look, role: '', skin: 2, hair: 0, hairC: 1, beard: 0, seed: 1 }); s.add(fnv(m.paint()) + ':' + m.rig.bones.reduce((a, b) => a + b.boxes.length, 0)); } const j = new Set(); for (const r of ROLES) j.add(fnv(personModel({ era, look: 1, role: r.id, skin: 2, hair: 0, hairC: 1, beard: 0, seed: 1 }).paint())); console.log(ERAS[era].n, 'unique looks', s.size, 'job skins', j.size); if (s.size < 30) bad++; }
+{ const { paintSuit } = await import('../js/people.js'), { ITEMS } = await import('../js/items2.js'); let n = 0; for (const i of ITEMS) if (i.slot) { paintSuit({ [i.slot]: i.k }); n++; } console.log('every piece of armour can be worn:', n); }
+process.exit(bad ? 1 : 0);
