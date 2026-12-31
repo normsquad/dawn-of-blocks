@@ -1,6 +1,12 @@
 // updates.js — the version of the game and what changed. Raise VERSION and add an entry on top for every update.
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 export const UPDATES = [
+  { v: '1.2.0', n: 'Play together', l: [
+    'Play with friends: open your world in the menu, give them the 5-letter code, and up to 8 people can explore, build and fight together',
+    'Friends keep their own bag and pets in your world for the next visit. Press Enter to say something',
+    '50 achievements, on their own page in the menu',
+    'Controller support for Xbox and PlayStation controllers, in the game and in every window. Look speed and vibration are in the settings',
+    'A Tyrannosaurus Rex can be tamed with raw meat and ridden'] },
   { v: '1.1.1', n: 'Small fixes', l: ['Cavewomen have eyebrows again', 'New building: Terrace Gardens, stepped floors with trees on every terrace, in place of the Twin Towers'] },
   { v: '1.1.0', n: 'The big one', l: [
     'People look like classic block game skins now: flat hair and hats, bald cavemen, and no eyebrows',

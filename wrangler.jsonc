@@ -1,0 +1,11 @@
+{
+  // Settings for Cloudflare when it is connected to this repository on GitHub: every push puts the newest meeting place online.
+  "name": "dawn-of-blocks",
+  "main": "cloud/worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "send_metrics": false,
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]
+}

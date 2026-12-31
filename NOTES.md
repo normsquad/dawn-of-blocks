@@ -38,3 +38,10 @@ Private artifact: slug eff2cc9c-17fa-4b2e-9126-51139b5e9256, https://claude.ai/a
 - New files: water.js (finite water), finds.js (discoveries, favours), battle.js (watch / join battles), eggs.js (sandbox eggs), epilogue.js (the ending).
 - `dist2` in util.js is the distance SQUARED.
 - S.planet: 0 Earth, 1 old saves on the first alien world, 2 the one-island world with alien nations.
+
+## Version 1.2.0
+- `achieve.js`: the 50 achievements (LIST), saved per player in localStorage. `pad.js`: controllers; in windows it moves an arrow and makes mouse events.
+- Playing together: `net.js` (rooms, sharing, ownership), `together.js` (menus, chat, what guests may not press), `tools/relay.mjs` (meeting place, also `node tools/relay.mjs [port]`), `cloud/worker.mjs` (the same at Cloudflare). `?relay=ws://127.0.0.1:8787/ws` in the address picks another meeting place.
+- Each animal, person and vehicle is run by one player (`e.net` = 0 mine, else the id of its owner; `e.nid` = shared name). The player with the lowest id within 95 blocks (`G.lead()`) spawns for that place. `G.take(e)` takes something over. The nation (G.S) is run by the host only and sent as differences; guests ask with `G.ask(name, ...)`, see DO in net.js.
+- Block and building changes are shared in `world.js` through `G.wop`. While a disaster is drawn (`G.still`) guests change no blocks themselves.
+- Tests: `node test/relay.test.mjs`, `node test/online.test.mjs [folder] [era] [late]` (two real browsers).

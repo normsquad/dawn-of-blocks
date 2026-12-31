@@ -1,5 +1,5 @@
 // world.js — the page's copy of the world: chunk store, block access, ray casting, collision, structures and edits. Talks to the terrain worker.
-import { B, CH, SEA, SH, SHAPE, SOLID, OPAQUE, BOXES, LIGHT, LAYERS, TINT, blocks, liqKind, liqLevel } from './blocks.js';
+import { G } from './g.js'; import { B, CH, SEA, SH, SHAPE, SOLID, OPAQUE, BOXES, LIGHT, LAYERS, TINT, blocks, liqKind, liqLevel } from './blocks.js';
 import { ck, TerrainServer } from './terrain.js';
 import { WorldGen, BIOMES } from './worldgen.js';
 import { template, setupBuildingBlocks, passable } from './buildings.js';
@@ -33,7 +33,7 @@ export class World {
   lightAt(x, y, z) { if (y >= CH) return 0xf0; if (y < 0) return 0; const c = this.chunkAt(x, z); return c && c.light ? c.light[((x & 15) + (z & 15) * 16) * CH + y] : 0xf0; }
   setLocal(x, y, z, id) { const c = this.chunkAt(x, z); if (!c || y < 0 || y >= CH) return; c.blocks[((x & 15) + (z & 15) * 16) * CH + y] = id; if (id && y >= c.maxY) c.maxY = Math.min(CH - 1, y + 1); }
   set(x, y, z, id, save = true) { this.setMany([x, y, z, id], save); }
-  setMany(a, save = true) { for (let i = 0; i < a.length; i += 4) { const x = a[i], y = a[i + 1], z = a[i + 2], id = a[i + 3]; if (y < 1 || y >= CH) continue; if (save) { const k = ck(x >> 4, z >> 4); let e = this.edits.get(k); if (!e) this.edits.set(k, e = new Map()); e.set(((x & 15) + (z & 15) * 16) * CH + y, id); } this.setLocal(x, y, z, id); } this.send({ t: 'set', d: Int32Array.from(a), save }); }
+  setMany(a, save = true) { if (save && G.still && G.guest) return; G.wop?.('b', a, save); for (let i = 0; i < a.length; i += 4) { const x = a[i], y = a[i + 1], z = a[i + 2], id = a[i + 3]; if (y < 1 || y >= CH) continue; if (save) { const k = ck(x >> 4, z >> 4); let e = this.edits.get(k); if (!e) this.edits.set(k, e = new Map()); e.set(((x & 15) + (z & 15) * 16) * CH + y, id); } this.setLocal(x, y, z, id); } this.send({ t: 'set', d: Int32Array.from(a), save }); }
   biomeAt(x, z) { const c = this.chunkAt(x | 0, z | 0); if (c) return BIOMES[c.bio[((x | 0) & 15) + ((z | 0) & 15) * 16]]; this.gen.sample(x, z); return BIOMES[this.gen.bi]; }
   regionAt(x, z) { const c = this.chunkAt(x | 0, z | 0); if (c) return c.reg[((x | 0) & 15) + ((z | 0) & 15) * 16]; const h = this.gen.sample(x, z); return h >= SEA - 6 && this.gen.land > 0 ? this.gen.ri : -1; }
   // highest place to stand in a column (y of the feet)
@@ -60,15 +60,15 @@ export class World {
   // --- structures ---------------------------------------------------------
   index(s) { this.unindex(this.structs.get(s.id)); const t = template(s.b, s.r); s.w = t.w; s.d = t.d; s.h = t.h; this.structs.set(s.id, s); for (let cz = s.z >> 4; cz <= (s.z + s.d - 1) >> 4; cz++) for (let cx = s.x >> 4; cx <= (s.x + s.w - 1) >> 4; cx++) { const k = ck(cx, cz); let l = this.sgrid.get(k); if (!l) this.sgrid.set(k, l = []); l.push(s); } }
   unindex(s) { if (!s) return; this.structs.delete(s.id); for (let cz = s.z >> 4; cz <= (s.z + s.d - 1) >> 4; cz++) for (let cx = s.x >> 4; cx <= (s.x + s.w - 1) >> 4; cx++) { const l = this.sgrid.get(ck(cx, cz)), i = l ? l.indexOf(s) : -1; if (i >= 0) l.splice(i, 1); } }
-  addStructs(list) { for (const s of list) { this.index(s); for (let cz = s.z >> 4; cz <= (s.z + s.d - 1) >> 4; cz++) for (let cx = s.x >> 4; cx <= (s.x + s.w - 1) >> 4; cx++) { const e = this.edits.get(ck(cx, cz)); if (e) for (const i of [...e.keys()]) { const y = i % CH, q = (i / CH) | 0, x = cx * 16 + (q & 15), z = cz * 16 + (q >> 4); if (x >= s.x && z >= s.z && x < s.x + s.w && z < s.z + s.d && y >= s.y - 1) e.delete(i); } } } this.send({ t: 'struct', list: list.map(s => ({ id: s.id, b: s.b, r: s.r, x: s.x, y: s.y, z: s.z, p: s.p })) }); }
-  removeStructs(ids, keep) { for (const id of ids) this.unindex(this.structs.get(id)); this.send({ t: 'unstruct', ids, keep }); }
-  progress(id, p) { const s = this.structs.get(id); if (!s) return; s.p = p; this.send({ t: 'progress', id, p }); }
+  addStructs(list) { G.wop?.('s', list); for (const s of list) { this.index(s); for (let cz = s.z >> 4; cz <= (s.z + s.d - 1) >> 4; cz++) for (let cx = s.x >> 4; cx <= (s.x + s.w - 1) >> 4; cx++) { const e = this.edits.get(ck(cx, cz)); if (e) for (const i of [...e.keys()]) { const y = i % CH, q = (i / CH) | 0, x = cx * 16 + (q & 15), z = cz * 16 + (q >> 4); if (x >= s.x && z >= s.z && x < s.x + s.w && z < s.z + s.d && y >= s.y - 1) e.delete(i); } } } this.send({ t: 'struct', list: list.map(s => ({ id: s.id, b: s.b, r: s.r, x: s.x, y: s.y, z: s.z, p: s.p })) }); }
+  removeStructs(ids, keep) { G.wop?.('r', ids, keep); for (const id of ids) this.unindex(this.structs.get(id)); this.send({ t: 'unstruct', ids, keep }); }
+  progress(id, p) { const s = this.structs.get(id); if (!s) return; s.p = p; G.wop?.('q', id, p); this.send({ t: 'progress', id, p }); }
   structAt(x, z, y) { const l = this.sgrid.get(ck(x >> 4, z >> 4)); if (l) for (const s of l) if (x >= s.x && z >= s.z && x < s.x + s.w && z < s.z + s.d && (y === undefined || (y >= s.y - 1 && y < s.y + s.h))) return s; return null; }
   structsNear(x, z, r) { const out = new Set(); for (let cz = (z - r) >> 4; cz <= (z + r) >> 4; cz++) for (let cx = (x - r) >> 4; cx <= (x + r) >> 4; cx++) { const l = this.sgrid.get(ck(cx, cz)); if (l) for (const s of l) if (Math.max(s.x - x, x - s.x - s.w, s.z - z, z - s.z - s.d) < r) out.add(s); } return out; }
   areaFree(x0, z0, x1, z1, pad = 0) { for (let cz = (z0 - pad) >> 4; cz <= (z1 + pad) >> 4; cz++) for (let cx = (x0 - pad) >> 4; cx <= (x1 + pad) >> 4; cx++) { const l = this.sgrid.get(ck(cx, cz)); if (l) for (const s of l) if (x0 - pad < s.x + s.w && x1 + pad >= s.x && z0 - pad < s.z + s.d && z1 + pad >= s.z) return false; } return true; }
-  setCities(l) { this.cities = l; this.send({ t: 'cities', list: l }); }
-  setBridges(l, a) { this.bridges = l; this.send({ t: 'bridges', list: l, x0: a[0], z0: a[1], x1: a[2], z1: a[3] }); }
-  unlock(n) { this.cfg.unlocked = n; this.gen.unlocked = n; this.gen.treeCache.clear(); this.send({ t: 'unlock', n }); }
+  setCities(l) { G.wop?.('c', l); this.cities = l; this.send({ t: 'cities', list: l }); }
+  setBridges(l, a) { G.wop?.('B', l, a); this.bridges = l; this.send({ t: 'bridges', list: l, x0: a[0], z0: a[1], x1: a[2], z1: a[3] }); }
+  unlock(n) { G.wop?.('u', n); this.cfg.unlocked = n; this.gen.unlocked = n; this.gen.treeCache.clear(); this.send({ t: 'unlock', n }); }
   // can someone stand here? (walkers: feet cell and head cell free, something solid or water below)
   walk(x, y, z) { return passable(this.get(x, y, z)) && passable(this.get(x, y + 1, z)); }
   save() { return { edits: [...this.edits].filter(e => e[1].size).map(([k, m]) => [k, [...m]]), structs: [...this.structs.values()].map(s => { const o = { ...s }; delete o.w; delete o.d; delete o.h; return o; }), cities: this.cities, bridges: this.bridges }; }
