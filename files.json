@@ -1,11 +1,9 @@
 {
- "version": "1.2.0",
+ "version": "1.2.2",
  "news": [
-  "Play with friends: open your world in the menu, give them the 5-letter code, and up to 8 people can explore, build and fight together",
-  "Friends keep their own bag and pets in your world for the next visit. Press Enter to say something",
-  "50 achievements, on their own page in the menu",
-  "Controller support for Xbox and PlayStation controllers, in the game and in every window. Look speed and vibration are in the settings",
-  "A Tyrannosaurus Rex can be tamed with raw meat and ridden"
+  "Fixed: the game froze when enemy tanks drove into a battle",
+  "Before you open your world or join a friend, the game looks for a new version and offers it, so that everybody has the same one",
+  "Small fixes no longer keep friends apart: 1.2.2 and a later 1.2.3 can play together"
  ],
  "files": {
   "index.html": "dae209ae46f23c3a724812c0bd5e0b94b72ac748b45f93c22593a2be67f52064",
@@ -61,7 +59,7 @@
   "js/map.js": "22cc06e26e2857b73982fabdef5b249a55bd661f24e856c1547eb08718a294a1",
   "js/mobs.js": "9f17871bfb31b55a6674536373832cdd42eecbd33a738e86bfe80606b95fe555",
   "js/names.js": "ba4803254ad4527ff3e3e5b2ad9cd51e595fac216794ecdcd0c19d0224754694",
-  "js/net.js": "b87662959a03f76300aae7db76a7177be5741ec317c9268d8f21bd0570a53039",
+  "js/net.js": "9a8e7fce144ced749fd72682e606ee093145947482bc22c8a0623977fc8e561b",
   "js/pad.js": "daef3ed4f6d7ef776823d0f79d0d51ad66ea4a2a2ef731463ef9262423604f9c",
   "js/panels.js": "a3a5f0403672ec84c1bde2ac86d0e64641a8edf2420b8a73abb3d631d686b34f",
   "js/panels2.js": "ec025e28203ff1da65456fd375961c2c1f4874a1ddab77786e0da723ec20d85c",
@@ -83,12 +81,12 @@
   "js/tech.js": "7a299da3f3006c5126e8108d8009016cad74c97a294450ff26392fd2d9dc99e2",
   "js/terrain.js": "3919ed2b60b7f9351c444db09e66dd8da3e8c325f0118531a3d55c41e6cbe654",
   "js/textures.js": "cf5508940862f000c9ac7bf224a3bf280082ce544d8c463e141fa89bd77d2b88",
-  "js/title.js": "c94794da221fea7f9028fbc889e7b619afd1af3c0bea3563148fe88c8ddeba41",
-  "js/together.js": "de5d4a9a385ebae93cfc1cf05c47a3d23ca8a6ecaff4f8934b1e0252b5fdc22d",
+  "js/title.js": "6a19fe3eeb0c9b176758de1d8fbc8a793797a5cc6f16f534f1a21eb1dd4f42fa",
+  "js/together.js": "f23a642b63344d2456f6b3a2dc1d2cb482a02dbe0362e347390c794fef4098ad",
   "js/ui.js": "8115ae61bb8ed706dfce13954b1280d1f4bf06e5567c49487a360e51af257bcf",
-  "js/updates.js": "936dabf727277943618d06331869fd2e67a2793657a0fadc13cf27d56f405acd",
+  "js/updates.js": "82563a2165921e2ced726947a84150b5bec2be17055b56978af1163f60d6783e",
   "js/util.js": "42373f56bd7063632565328ab4c9523e31fddade273d416253b9da9bc2417469",
-  "js/vehicles.js": "c23b1291028f86064cc2af5a9460bebac84b62296d0857300d912e4dada24507",
+  "js/vehicles.js": "d9091dc0921b5bdfb37bb2b9a09430774963d4e879e9bceed670a6d48d3936d6",
   "js/vmodels.js": "030b7a4aa739fb0e140aaf4337744bdfbcc05b683d595eebe94c58809c9c2d11",
   "js/voxkit.js": "3c607059d6cdf868cfd8b0917d2bf897a6d18f6ad1f3c5795f48d8f0503a006d",
   "js/water.js": "5086c73dbfcbf89832e77385a4bd9979635bebc9f91b941f6182009a0400e60b",

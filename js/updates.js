@@ -1,6 +1,10 @@
 // updates.js — the version of the game and what changed. Raise VERSION and add an entry on top for every update.
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.2';
 export const UPDATES = [
+  { v: '1.2.2', n: 'Playing together works again', l: [
+    'Fixed: the game froze when enemy tanks drove into a battle',
+    'Before you open your world or join a friend, the game looks for a new version and offers it, so that everybody has the same one',
+    'Small fixes no longer keep friends apart: 1.2.2 and a later 1.2.3 can play together'] },
   { v: '1.2.0', n: 'Play together', l: [
     'Play with friends: open your world in the menu, give them the 5-letter code, and up to 8 people can explore, build and fight together',
     'Friends keep their own bag and pets in your world for the next visit. Press Enter to say something',
@@ -25,6 +29,7 @@ export const UPDATES = [
   ] },
   { v: '1.0.0', n: 'First version', l: ['From caveman to a new planet'] },
 ];
+/** Two versions that only differ in the last number can play together. */ export const fits = (a, b) => { const q = v => String(v).split('.').slice(0, 2).join('.'); return q(a) === q(b); };
 export const newer = (a, b) => { const A = String(a).split('.'), B = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+A[i] || 0) - (+B[i] || 0); if (d) return d > 0; } return false; };
 // --- noticing a newer version ----------------------------------------------------------------------------------------------------------------------------
 const K = 'dawn-of-blocks:ver'; export const seen = () => { try { return localStorage.getItem(K); } catch { return VERSION; } }; export const markSeen = () => { try { localStorage.setItem(K, VERSION); } catch { } };
