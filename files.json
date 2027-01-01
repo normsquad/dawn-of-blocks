@@ -1,15 +1,12 @@
 {
- "version": "1.3.0",
+ "version": "1.3.1",
  "news": [
-  "Sign in: make an account on the title screen. Your saved games and achievements are then there on every computer",
-  "Friends list: add friends by name, see who is playing, and join their open world with one click, without a code",
-  "The switch for buildings on the minimap is on the minimap now: press P, or click the little house while the menu is open",
-  "When a friend closes their world, your mouse is free again right away"
+  "Friends who join with one click are called by the name of their account"
  ],
  "files": {
   "index.html": "dae209ae46f23c3a724812c0bd5e0b94b72ac748b45f93c22593a2be67f52064",
   "thumb.png": "b7bba952c9256f8d967018a32ecf783b65645c7bea0706c54fe3376f47b41781",
-  "js/account.js": "a46f51f18ad4ef1efe2a2605a2d9749af9dae5695f5ef8d3f745e4fa373dde4b",
+  "js/account.js": "ecb66a6107b753f5fe0e6c49d82d15078eb7d1f6e1138051270ac288ca7e250e",
   "js/achieve.js": "ca6c1d0af47f2dbadac57dd5d8a23ebe6fae08e9b538d8868d4a15751b08eecc",
   "js/act.js": "cb1d0e394df839ef5554c8e01989cf20824ace4ab2b42cbe26d9bfb182e6599e",
   "js/aliens.js": "25baf529d5d6d17de4e41947f75dc8682fdd1f8ab0ddfe1d91d661dd8e89d0f8",
@@ -86,7 +83,7 @@
   "js/title.js": "a234b6c7f0285d270bf6e0e0c777b966d2f9283387ad1fa1ffb6d5f3174b9817",
   "js/together.js": "cf22970258dbd3f486863073734a3042327a01ec89b7d64f7103158b53cb9296",
   "js/ui.js": "8115ae61bb8ed706dfce13954b1280d1f4bf06e5567c49487a360e51af257bcf",
-  "js/updates.js": "0cee5f464fe3ab8f46a07dd44698ada5d2bc9083852bc5527e30b3fd5f16680b",
+  "js/updates.js": "8d33417151e7a3fa4f7481619113572aea0e9a53b4837ced537a050e6fd48bf3",
   "js/util.js": "42373f56bd7063632565328ab4c9523e31fddade273d416253b9da9bc2417469",
   "js/vehicles.js": "d9091dc0921b5bdfb37bb2b9a09430774963d4e879e9bceed670a6d48d3936d6",
   "js/vmodels.js": "030b7a4aa739fb0e140aaf4337744bdfbcc05b683d595eebe94c58809c9c2d11",

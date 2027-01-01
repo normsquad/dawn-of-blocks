@@ -1,6 +1,7 @@
 // updates.js — the version of the game and what changed. Raise VERSION and add an entry on top for every update.
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 export const UPDATES = [
+  { v: '1.3.1', n: 'Small fix', l: ['Friends who join with one click are called by the name of their account'] },
   { v: '1.3.0', n: 'Your own account', l: [
     'Sign in: make an account on the title screen. Your saved games and achievements are then there on every computer',
     'Friends list: add friends by name, see who is playing, and join their open world with one click, without a code',
