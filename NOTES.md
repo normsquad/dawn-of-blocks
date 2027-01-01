@@ -45,3 +45,10 @@ Private artifact: slug eff2cc9c-17fa-4b2e-9126-51139b5e9256, https://claude.ai/a
 - Each animal, person and vehicle is run by one player (`e.net` = 0 mine, else the id of its owner; `e.nid` = shared name). The player with the lowest id within 95 blocks (`G.lead()`) spawns for that place. `G.take(e)` takes something over. The nation (G.S) is run by the host only and sent as differences; guests ask with `G.ask(name, ...)`, see DO in net.js.
 - Block and building changes are shared in `world.js` through `G.wop`. While a disaster is drawn (`G.still`) guests change no blocks themselves.
 - Tests: `node test/relay.test.mjs`, `node test/online.test.mjs [folder] [era] [late]` (two real browsers).
+
+## Version 1.3.0
+- Accounts: `tools/accounts.mjs` (everything the server knows), `tools/api.mjs` (the web part), `tools/words.mjs` (names that are not allowed), `cloud/worker.mjs` (storage at Cloudflare), `js/account.js` (pages in the game). `save.js` keeps games in the account through `shelve()`; the newer copy wins. Achievements are stored per account (`achUse`).
+- Two versions can play together when the first two numbers are the same (`fits` in updates.js). Raise the middle number when the messages between players change.
+- Never hand out a version that is not on GitHub: a copy with its own number cannot play with others.
+- Tests: `node test/accounts.test.mjs [http://other server]`, `node test/signin.test.mjs [folder]`.
+- To find forgotten imports run eslint with the rule no-undef over js/.

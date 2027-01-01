@@ -1,6 +1,11 @@
 // updates.js — the version of the game and what changed. Raise VERSION and add an entry on top for every update.
-export const VERSION = '1.2.2';
+export const VERSION = '1.3.0';
 export const UPDATES = [
+  { v: '1.3.0', n: 'Your own account', l: [
+    'Sign in: make an account on the title screen. Your saved games and achievements are then there on every computer',
+    'Friends list: add friends by name, see who is playing, and join their open world with one click, without a code',
+    'The switch for buildings on the minimap is on the minimap now: press P, or click the little house while the menu is open',
+    'When a friend closes their world, your mouse is free again right away'] },
   { v: '1.2.2', n: 'Playing together works again', l: [
     'Fixed: the game froze when enemy tanks drove into a battle',
     'Before you open your world or join a friend, the game looks for a new version and offers it, so that everybody has the same one',

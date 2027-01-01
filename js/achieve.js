@@ -57,7 +57,9 @@ export const LIST = [ // key, group, name, how, picture, done?, how far [now, go
   ['end', 5, 'A new dawn', 'Own the whole new world.', 'medal_silver', () => !!G.S.planet && !!G.S.won],
 ];
 // --- what is earned -----------------------------------------------------------------------------------------------------------------------------------
-const K = 'dawn-of-blocks:ach'; let got = {}; try { got = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch { got = {}; } const keep = () => { try { localStorage.setItem(K, JSON.stringify(got)); } catch { } };
+const K0 = 'dawn-of-blocks:ach', rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } }; let K = K0, got = rd(K); const keep = () => { try { localStorage.setItem(K, JSON.stringify(got)); } catch { } };
+/** Whose achievements these are: '' = nobody is signed in. Somebody who signs in takes along what was earned here without an account. */
+export function achUse(id, bring) { const g = bring ? rd(K0) : {}; K = id ? K0 + ':' + id : K0; got = rd(K); if (id && bring) { achMix(g); keep(); try { localStorage.removeItem(K0); } catch { } } } export const achMine = () => ({ ...got }), achMix = o => { let n = 0; for (const a of LIST) { const t = o?.[a[0]]; if (typeof t === 'number' && t > 0 && !(got[a[0]] <= t)) { got[a[0]] = t; n = 1; } } if (n) keep(); };
 export const count = () => LIST.filter(a => got[a[0]]).length, earned = k => !!got[k]; const look = a => { try { const r = a[5](); return Array.isArray(r) ? [r[0] >= r[1], Math.max(0, Math.min(r[0], r[1])), r[1]] : [!!r]; } catch { return [false]; } };
 /** The first look at a story: remember what it was given for free, so that only what is played counts. */
 export function achStart(jumped) { const S = G.S; S.ach = {}; if (!jumped) return; const b = {}; for (const k in S.stats) if (typeof S.stats[k] === 'number' && S.stats[k]) b[k] = S.stats[k]; S.ach = { b, era: S.era, pop: S.pop }; }
